@@ -1,0 +1,47 @@
+from database.connection import get_connection
+
+
+class Page07SalesRepo:
+    def get_my_sales_for_date(self, sales_date: str) -> list[dict]:
+        with get_connection() as conn:
+            rows = conn.execute("""
+                SELECT
+                    i.id AS item_id,
+                    i.name,
+                    COALESCE(
+                        (SELECT d2.price FROM daily_inventory d2
+                         WHERE d2.item_id = i.id AND d2.sales_date <= ?
+                         ORDER BY d2.sales_date DESC LIMIT 1),
+                        i.unit_price
+                    ) AS selling_price,
+                    COALESCE(c.cost_price, 0.0) AS cost_price,
+                    COALESCE(s.my_sale_qty, 0.0) AS my_sale_qty
+                FROM items i
+                LEFT JOIN item_costs c ON c.item_id = i.id
+                LEFT JOIN daily_my_sales s
+                    ON s.item_id = i.id AND s.sales_date = ?
+                WHERE i.is_active = 1
+                ORDER BY i.sort_order ASC, i.id ASC
+            """, (sales_date, sales_date)).fetchall()
+            return [dict(r) for r in rows]
+
+    def save_my_sales(self, sales_date: str, rows: list[dict]) -> None:
+        with get_connection() as conn:
+            for r in rows:
+                # 1. My Sale Qty save කරන්න
+                conn.execute("""
+                    INSERT INTO daily_my_sales (sales_date, item_id, my_sale_qty)
+                    VALUES (?, ?, ?)
+                    ON CONFLICT(sales_date, item_id) DO UPDATE SET
+                        my_sale_qty = excluded.my_sale_qty
+                """, (sales_date, r["item_id"], r["my_sale_qty"]))
+
+                # 2. Cost Price එක item_costs table එකට save කරන්න (Page 3 auto-sync)
+                conn.execute("""
+                    INSERT INTO item_costs (item_id, cost_price, updated_at)
+                    VALUES (?, ?, CURRENT_TIMESTAMP)
+                    ON CONFLICT(item_id) DO UPDATE SET
+                        cost_price = excluded.cost_price,
+                        updated_at = CURRENT_TIMESTAMP
+                """, (r["item_id"], r["cost_price"]))
+            conn.commit()

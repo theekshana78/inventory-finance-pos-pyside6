@@ -1,0 +1,19 @@
+# Python & Virtual Environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# PyInstaller Build Files
+build/
+dist/
+*.spec
+
+# Databases & Backups (Test data upload නොවෙන්න)
+*.db
+*.sqlite3
+backups/
+
+# IDE Settings
+.vscode/
+.idea/
