@@ -349,3 +349,6 @@ class DashboardWidget(QWidget):
         self.launch_btns["page7b"]["sub"].setText(f"{d['route_units']:,.0f} Units  •  Rs. {d['route_sale']:,.2f}")
         self.launch_btns["page8"]["sub"].setText(f"{d['total_units']:,.0f} Combined Units Sold")
         self.launch_btns["page10"]["sub"].setText(f"{d['debtors_count']} Debtors  •  Due: Rs. {d['debtors_due']:,.2f}")
+
+    def save_data(self):
+        pass

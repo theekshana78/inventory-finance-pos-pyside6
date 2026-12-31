@@ -458,3 +458,6 @@ class Page09BChartsWidget(QWidget):
         self.v_chart.set_data(total_my_rev, total_route_rev)
         self.lbl_my_rev_box.setText(f"Rs. {total_my_rev:,.2f}")
         self.lbl_route_rev_box.setText(f"Rs. {total_route_rev:,.2f}")
+
+    def save_data(self):
+        pass

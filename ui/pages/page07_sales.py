@@ -138,8 +138,8 @@ class Page07SalesWidget(QWidget):
         name_it.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.table.setItem(row, 0, name_it)
 
-        self.table.setItem(row, 1, self._num_item(f"{r['selling_price']:.2f}", False))
-        # Editable columns: Cost Price (col 2) & My Sale Qty (col 3)
+        # Editable columns: Selling Price (col 1), Cost Price (col 2), My Sale Qty (col 3)
+        self.table.setItem(row, 1, self._num_item(f"{r['selling_price']:.2f}", True))
         self.table.setItem(row, 2, self._num_item(f"{r['cost_price']:.2f}", True))
         self.table.setItem(row, 3, self._num_item(f"{r['my_sale_qty']:.0f}", True, bold=True))
         self.table.setItem(row, 4, self._num_item("0.00", False, bold=True))
@@ -160,8 +160,9 @@ class Page07SalesWidget(QWidget):
     def _on_cell_changed(self, item: QTableWidgetItem):
         if self._updating:
             return
-        if item.column() in (2, 3):
+        if item.column() in (1, 2, 3):
             self.recalculate_all()
+            self.save_data()  # <-- Edit කළ ගමන් DB එකට auto-save වෙනවා!
 
     def _to_float(self, row: int, col: int) -> float:
         it = self.table.item(row, col)
@@ -223,6 +224,7 @@ class Page07SalesWidget(QWidget):
         for row in range(self.table.rowCount()):
             rows.append({
                 "item_id": self.table.item(row, 0).data(Qt.UserRole),
+                "selling_price": self._to_float(row, 1),
                 "cost_price": self._to_float(row, 2),
                 "my_sale_qty": self._to_float(row, 3),
             })

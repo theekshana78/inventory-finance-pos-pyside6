@@ -159,6 +159,8 @@ class Page02LocationWidget(QWidget):
         return btn
 
     def load_date(self, sales_date: str):
+        if not sales_date:
+            return
         self.current_date = sales_date
         rows = self.repo.get_locations_for_date(sales_date)
         self._updating = True

@@ -45,7 +45,6 @@ class Page01InventoryRepo:
                     sales_date, r["item_id"], r["price"],
                     r["routine_stock"], r["new_stock"], r.get("sold_qty", 0.0)
                 ))
-            conn.commit()
 
     def add_item(self, name: str, price: float, sales_date: str) -> int:
         with get_connection() as conn:
@@ -58,19 +57,16 @@ class Page01InventoryRepo:
                 INSERT INTO daily_inventory (sales_date, item_id, price, routine_stock, new_stock, sold_qty)
                 VALUES (?, ?, ?, 0, 0, 0)
             """, (sales_date, item_id, price))
-            conn.commit()
             return item_id
 
     def delete_item(self, item_id: int) -> None:
         with get_connection() as conn:
             conn.execute("DELETE FROM items WHERE id = ?", (item_id,))
-            conn.commit()
 
     def update_sort_orders(self, ordered_item_ids: list[int]) -> None:
         with get_connection() as conn:
             for index, item_id in enumerate(ordered_item_ids, start=1):
                 conn.execute("UPDATE items SET sort_order = ? WHERE id = ?", (index, item_id))
-            conn.commit()
 
     def carry_forward_to_next_day(self, from_date: str, to_date: str) -> None:
         rows = self.get_inventory_for_date(from_date)
@@ -85,4 +81,3 @@ class Page01InventoryRepo:
                         price = excluded.price,
                         routine_stock = excluded.routine_stock
                 """, (to_date, r["item_id"], r["price"], final_stock))
-            conn.commit()

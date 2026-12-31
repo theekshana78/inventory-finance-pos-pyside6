@@ -75,7 +75,8 @@ class Page04ReconciliationWidget(QWidget):
             }
             QLineEdit:focus { border: 1px solid #059669; }
         """)
-        self.txt_cash.textChanged.connect(self._on_cash_bank_changed)
+        self.txt_cash.textChanged.connect(self.recalculate_all)
+        self.txt_cash.editingFinished.connect(self._on_cash_bank_changed)
 
         lbl_bank = QLabel("🏦 Bank Balance (Rs.):")
         lbl_bank.setStyleSheet("color: #0F172A; font-weight: 700; font-size: 13px; border: none;")
@@ -89,7 +90,8 @@ class Page04ReconciliationWidget(QWidget):
             }
             QLineEdit:focus { border: 1px solid #1D4ED8; }
         """)
-        self.txt_bank.textChanged.connect(self._on_cash_bank_changed)
+        self.txt_bank.textChanged.connect(self.recalculate_all)
+        self.txt_bank.editingFinished.connect(self._on_cash_bank_changed)
 
         cb.addWidget(lbl_cash)
         cb.addWidget(self.txt_cash)

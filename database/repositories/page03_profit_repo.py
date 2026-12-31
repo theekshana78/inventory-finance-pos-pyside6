@@ -37,13 +37,5 @@ class Page03ProfitRepo:
             return [dict(r) for r in rows]
 
     def save_cost_prices(self, rows: list[dict]) -> None:
-        with get_connection() as conn:
-            for r in rows:
-                conn.execute("""
-                    INSERT INTO item_costs (item_id, cost_price, updated_at)
-                    VALUES (?, ?, CURRENT_TIMESTAMP)
-                    ON CONFLICT(item_id) DO UPDATE SET
-                        cost_price = excluded.cost_price,
-                        updated_at = CURRENT_TIMESTAMP
-                """, (r["item_id"], r["cost_price"]))
-            conn.commit()
+        """Cost price is managed exclusively on Page 7. Disabled on Page 3 to prevent overwrites."""
+        pass

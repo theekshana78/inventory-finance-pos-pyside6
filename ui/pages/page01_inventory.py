@@ -203,6 +203,8 @@ class Page01InventoryWidget(QWidget):
 
     # ── Data & Calculations ─────────────────────────────────────────
     def load_date(self, sales_date: str):
+        if not sales_date:
+            return
         self.current_date = sales_date
         rows = self.repo.get_inventory_for_date(sales_date)
         self._updating = True
@@ -339,9 +341,12 @@ class Page01InventoryWidget(QWidget):
         price, ok = QInputDialog.getDouble(self, "Add Item", "Unit Price (Rs.):", 0.0, 0.0, 10000000.0, 2)
         if not ok:
             return
-        self.save_data(silent=True)
-        self.repo.add_item(name, price, self.current_date)
-        self.load_date(self.current_date)
+        try:
+            self.save_data(silent=True)
+            self.repo.add_item(name, price, self.current_date)
+            self.load_date(self.current_date)
+        except Exception as e:
+            QMessageBox.warning(self, "Error", f"Could not add item:\n{e}")
 
     def delete_item(self):
         row = self.table.currentRow()
@@ -351,9 +356,12 @@ class Page01InventoryWidget(QWidget):
         item_id = self.table.item(row, 0).data(Qt.UserRole)
         reply = QMessageBox.question(self, "Delete Item", f"Delete '{name}'?", QMessageBox.Yes | QMessageBox.No)
         if reply == QMessageBox.Yes:
-            self.save_data(silent=True)
-            self.repo.delete_item(item_id)
-            self.load_date(self.current_date)
+            try:
+                self.save_data(silent=True)
+                self.repo.delete_item(item_id)
+                self.load_date(self.current_date)
+            except Exception as e:
+                QMessageBox.warning(self, "Error", f"Could not delete item:\n{e}")
 
     def _save_current_order(self):
         ids = [self.table.item(r, 0).data(Qt.UserRole) for r in range(self.table.rowCount())]

@@ -221,9 +221,12 @@ class Page10DebtorsWidget(QWidget):
         tot_due = tot_paid = tot_rem = tot_short = 0.0
 
         for row in range(self.table.rowCount()):
-            due = self._parse_float(self.table.item(row, 1).text())
-            paid = self._parse_float(self.table.item(row, 2).text())
-            shortage = self._parse_float(self.table.item(row, 4).text())
+            it_due = self.table.item(row, 1)
+            it_paid = self.table.item(row, 2)
+            it_short = self.table.item(row, 4)
+            due = self._parse_float(it_due.text() if it_due else "0")
+            paid = self._parse_float(it_paid.text() if it_paid else "0")
+            shortage = self._parse_float(it_short.text() if it_short else "0")
             rem = max(0.0, due - paid)
 
             tot_due += due
@@ -287,16 +290,22 @@ class Page10DebtorsWidget(QWidget):
         rows = []
         for row in range(self.table.rowCount()):
             name_it = self.table.item(row, 0)
-            days_txt = self.table.item(row, 5).text().replace(",", "").strip()
+            if not name_it:
+                continue
+            it_days = self.table.item(row, 5)
+            days_txt = (it_days.text() if it_days else "0").replace(",", "").strip()
             try:
                 days_val = int(float(days_txt))
             except ValueError:
                 days_val = 0
+            it_due = self.table.item(row, 1)
+            it_paid = self.table.item(row, 2)
+            it_short = self.table.item(row, 4)
             rows.append({
                 "customer_name": name_it.text().strip(),
-                "total_debt_due": self._parse_float(self.table.item(row, 1).text()),
-                "paid_today": self._parse_float(self.table.item(row, 2).text()),
-                "shortage_arrears": self._parse_float(self.table.item(row, 4).text()),
+                "total_debt_due": self._parse_float(it_due.text() if it_due else "0"),
+                "paid_today": self._parse_float(it_paid.text() if it_paid else "0"),
+                "shortage_arrears": self._parse_float(it_short.text() if it_short else "0"),
                 "days_count": days_val,
                 "start_date": name_it.data(Qt.UserRole) or self.current_date,
             })

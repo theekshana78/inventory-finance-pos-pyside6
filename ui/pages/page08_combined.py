@@ -173,3 +173,6 @@ class Page08CombinedWidget(QWidget):
             f.setBold(True)
             it.setFont(f)
         return it
+
+    def save_data(self):
+        pass

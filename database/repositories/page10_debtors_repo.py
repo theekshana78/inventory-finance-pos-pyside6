@@ -18,6 +18,9 @@ class Page10DebtorsRepo:
         with get_connection() as conn:
             conn.execute("DELETE FROM daily_customer_debtors WHERE sales_date = ?", (sales_date,))
             for idx, d in enumerate(debtors, start=1):
+                customer_name = d.get("customer_name", "").strip()
+                if not customer_name:
+                    continue
                 conn.execute("""
                     INSERT INTO daily_customer_debtors (
                         sales_date, customer_name, total_debt_due, paid_today,
@@ -26,7 +29,7 @@ class Page10DebtorsRepo:
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     sales_date,
-                    d["customer_name"],
+                    customer_name,
                     d["total_debt_due"],
                     d["paid_today"],
                     d["shortage_arrears"],
@@ -34,10 +37,9 @@ class Page10DebtorsRepo:
                     d.get("start_date") or sales_date,
                     idx
                 ))
-            conn.commit()
 
     def carry_forward_to_next_day(self, from_date: str, to_date: str) -> None:
-        """Carries remaining debt balances forward and increments days count."""
+        """Adds any new Debtors to to_date with remaining balance, without overwriting existing target edits."""
         try:
             d_from = datetime.strptime(from_date, "%Y-%m-%d").date()
             d_to = datetime.strptime(to_date, "%Y-%m-%d").date()
@@ -54,9 +56,12 @@ class Page10DebtorsRepo:
                 ORDER BY sort_order ASC, id ASC
             """, (from_date,)).fetchall()
 
-            if src:
-                conn.execute("DELETE FROM daily_customer_debtors WHERE sales_date = ?", (to_date,))
-                for r in src:
+            for r in src:
+                exists = conn.execute(
+                    "SELECT 1 FROM daily_customer_debtors WHERE sales_date = ? AND customer_name = ?",
+                    (to_date, r["customer_name"])
+                ).fetchone()
+                if not exists:
                     remaining = max(0.0, float(r["total_debt_due"]) - float(r["paid_today"]))
                     new_days = int(r["days_count"]) + day_diff if remaining > 0 or float(r["shortage_arrears"]) > 0 else 0
                     conn.execute("""
@@ -74,4 +79,3 @@ class Page10DebtorsRepo:
                         r["start_date"] or from_date,
                         r["sort_order"]
                     ))
-            conn.commit()

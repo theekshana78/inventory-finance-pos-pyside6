@@ -164,6 +164,7 @@ class Page07BRouteWidget(QWidget):
             return
         if item.column() in (3, 4):
             self.recalculate_all()
+            self.save_data()  # <-- Edit කළ ගමන් DB එකට auto-save වෙනවා!
 
     def _to_float(self, row: int, col: int) -> float:
         it = self.table.item(row, col)

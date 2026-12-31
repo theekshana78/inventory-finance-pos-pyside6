@@ -22,8 +22,14 @@ class Page02LocationRepo:
 
     def save_daily_locations(self, sales_date: str, rows: list[dict]) -> None:
         with get_connection() as conn:
+            valid_ids = {
+                row["id"] for row in conn.execute("SELECT id FROM locations").fetchall()
+            }
             for r in rows:
-                conn.execute("UPDATE locations SET name = ? WHERE id = ?", (r["name"], r["location_id"]))
+                loc_id = r["location_id"]
+                if loc_id not in valid_ids:
+                    continue
+                conn.execute("UPDATE locations SET name = ? WHERE id = ?", (r["name"], loc_id))
                 conn.execute("""
                     INSERT INTO daily_location_finance
                         (sales_date, location_id, bills, cheques, early_credits, returned)
@@ -34,10 +40,9 @@ class Page02LocationRepo:
                         early_credits = excluded.early_credits,
                         returned = excluded.returned
                 """, (
-                    sales_date, r["location_id"], r["bills"],
+                    sales_date, loc_id, r["bills"],
                     r["cheques"], r["early_credits"], r["returned"]
                 ))
-            conn.commit()
 
     def add_location(self, name: str, sales_date: str) -> int:
         with get_connection() as conn:
@@ -47,7 +52,6 @@ class Page02LocationRepo:
                 INSERT INTO daily_location_finance (sales_date, location_id, bills, cheques, early_credits, returned)
                 VALUES (?, ?, 0, 0, 0, 0)
             """, (sales_date, loc_id))
-            conn.commit()
             return loc_id
 
     def add_bill_amount(self, sales_date: str, location_id: int, amount: float) -> None:
@@ -58,12 +62,10 @@ class Page02LocationRepo:
                 ON CONFLICT(sales_date, location_id) DO UPDATE SET
                     bills = daily_location_finance.bills + excluded.bills
             """, (sales_date, location_id, amount))
-            conn.commit()
 
     def delete_location(self, location_id: int) -> None:
         with get_connection() as conn:
             conn.execute("DELETE FROM locations WHERE id = ?", (location_id,))
-            conn.commit()
 
     def carry_forward_to_next_day(self, from_date: str, to_date: str) -> None:
         rows = self.get_locations_for_date(from_date)
@@ -86,4 +88,3 @@ class Page02LocationRepo:
                     r["early_credits"],
                     r["returned"],
                 ))
-            conn.commit()

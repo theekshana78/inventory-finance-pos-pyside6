@@ -32,7 +32,7 @@ class Page03ProfitWidget(QWidget):
 
         title = QLabel("📊 PAGE 3: PROFIT MARGIN ANALYSIS MASTER CONSOLE (DAY-BY-DAY)")
         title.setStyleSheet("color: #FFFFFF; font-size: 18px; font-weight: 800; font-family: 'Segoe UI';")
-        sub = QLabel("Accumulated daily sales profits, cumulative unit margins, selling price, and net profitability matrix")
+        sub = QLabel("Accumulated daily sales profits, cumulative unit margins, selling price, and net profitability matrix (Read-Only View)")
         sub.setStyleSheet("color: #94A3B8; font-size: 12px; font-family: 'Segoe UI';")
         bl.addWidget(title)
         bl.addWidget(sub)
@@ -97,7 +97,7 @@ class Page03ProfitWidget(QWidget):
         bar.addWidget(self.btn_refresh)
         content.addWidget(bar_frame)
 
-        # ── Profit Matrix Table (Fixed Column Fit) ──────────────────
+        # ── Profit Matrix Table (100% Read-Only) ────────────────────
         table_card = QFrame()
         table_card.setStyleSheet("""
             QFrame { background-color: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 6px; }
@@ -123,6 +123,8 @@ class Page03ProfitWidget(QWidget):
         self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SingleSelection)
+        # Lock entire table to Read-Only
+        self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setStyleSheet("""
             QTableWidget {
                 background-color: #FFFFFF; border: none; gridline-color: #E2E8F0;
@@ -136,7 +138,6 @@ class Page03ProfitWidget(QWidget):
                 padding: 4px 6px;
             }
         """)
-        self.table.itemChanged.connect(self._on_cell_changed)
         tc.addWidget(self.table)
         content.addWidget(table_card, 1)
 
@@ -215,8 +216,8 @@ class Page03ProfitWidget(QWidget):
         self.table.setItem(row, 0, name_it)
 
         self.table.setItem(row, 1, self._num_item(f"{r['selling_price']:.2f}", False))
-        # Only Cost Price (col 2) is editable directly on Page 3
-        self.table.setItem(row, 2, self._num_item(f"{r['cost_price']:.2f}", True))
+        # Read-only — managed exclusively on Page 7
+        self.table.setItem(row, 2, self._num_item(f"{r['cost_price']:.2f}", False))
         self.table.setItem(row, 3, self._num_item("0.00", False, bold=True))
         self.table.setItem(row, 4, self._num_item(f"{r['qty_sold']:.0f}", False, bold=True))
         self.table.setItem(row, 5, self._num_item("0.00", False))
@@ -234,12 +235,6 @@ class Page03ProfitWidget(QWidget):
             f.setBold(True)
             it.setFont(f)
         return it
-
-    def _on_cell_changed(self, item: QTableWidgetItem):
-        if self._updating:
-            return
-        if item.column() == 2:
-            self.recalculate_all()
 
     def _to_float(self, row: int, col: int) -> float:
         it = self.table.item(row, col)
@@ -300,14 +295,6 @@ class Page03ProfitWidget(QWidget):
         self.lbl_margin.setText(f"{overall_margin:.2f}%")
         self._updating = False
 
-    def collect_cost_rows(self) -> list[dict]:
-        rows = []
-        for row in range(self.table.rowCount()):
-            rows.append({
-                "item_id": self.table.item(row, 0).data(Qt.UserRole),
-                "cost_price": self._to_float(row, 2),
-            })
-        return rows
-
     def save_data(self):
-        self.repo.save_cost_prices(self.collect_cost_rows())
+        # Page 3 is strictly Read-Only; nothing is saved from here.
+        pass

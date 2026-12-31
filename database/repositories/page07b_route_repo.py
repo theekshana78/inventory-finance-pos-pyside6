@@ -28,12 +28,21 @@ class Page07BRouteRepo:
 
     def save_route_sales(self, sales_date: str, rows: list[dict]) -> None:
         with get_connection() as conn:
+            # දැනට items table එකේ තියෙන valid item_id ටික විතරක් ගන්න
+            valid_ids = {
+                row["id"] for row in conn.execute("SELECT id FROM items").fetchall()
+            }
+
             for r in rows:
+                item_id = r["item_id"]
+                if item_id not in valid_ids:
+                    # Delete කරපු item එකක් නම් skip කරන්න (FOREIGN KEY error එක නවත්තන්න)
+                    continue
+
                 conn.execute("""
                     INSERT INTO daily_route_sales (sales_date, item_id, issue_out_qty, returned_qty)
                     VALUES (?, ?, ?, ?)
                     ON CONFLICT(sales_date, item_id) DO UPDATE SET
                         issue_out_qty = excluded.issue_out_qty,
                         returned_qty = excluded.returned_qty
-                """, (sales_date, r["item_id"], r["issue_out_qty"], r["returned_qty"]))
-            conn.commit()
+                """, (sales_date, item_id, r["issue_out_qty"], r["returned_qty"]))

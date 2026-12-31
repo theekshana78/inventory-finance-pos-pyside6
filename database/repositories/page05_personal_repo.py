@@ -20,11 +20,13 @@ class Page05PersonalRepo:
         with get_connection() as conn:
             conn.execute("DELETE FROM daily_personal_expenses WHERE sales_date = ?", (sales_date,))
             for idx, item in enumerate(items, start=1):
+                title = item.get("title", "").strip()
+                if not title:
+                    continue
                 conn.execute("""
                     INSERT INTO daily_personal_expenses (sales_date, title, amount, notes, sort_order)
                     VALUES (?, ?, ?, ?, ?)
-                """, (sales_date, item["title"], item["amount"], item.get("notes", ""), idx))
-            conn.commit()
+                """, (sales_date, title, item["amount"], item.get("notes", ""), idx))
 
     def get_p4_net_remaining(self, sales_date: str) -> float:
         """Page 4 NET REMAINING BALANCE = (Stock P1 + Loc P2 + Cash & Bank) - My A/C Bills."""
@@ -37,7 +39,7 @@ class Page05PersonalRepo:
         return (stock_p1 + loc_p2 + cash_bank) - total_bills
 
     def carry_forward_to_next_day(self, from_date: str, to_date: str) -> None:
-        """Copies all Personal Expenses & Debts from from_date to to_date so none are missed."""
+        """Adds any new Personal Expenses to to_date without overwriting existing target edits."""
         with get_connection() as conn:
             src = conn.execute("""
                 SELECT title, amount, notes, sort_order
@@ -45,11 +47,13 @@ class Page05PersonalRepo:
                 WHERE sales_date = ?
                 ORDER BY sort_order ASC, id ASC
             """, (from_date,)).fetchall()
-            if src:
-                conn.execute("DELETE FROM daily_personal_expenses WHERE sales_date = ?", (to_date,))
-                for r in src:
+            for r in src:
+                exists = conn.execute(
+                    "SELECT 1 FROM daily_personal_expenses WHERE sales_date = ? AND title = ?",
+                    (to_date, r["title"])
+                ).fetchone()
+                if not exists:
                     conn.execute("""
                         INSERT INTO daily_personal_expenses (sales_date, title, amount, notes, sort_order)
                         VALUES (?, ?, ?, ?, ?)
                     """, (to_date, r["title"], r["amount"], r["notes"], r["sort_order"]))
-            conn.commit()
