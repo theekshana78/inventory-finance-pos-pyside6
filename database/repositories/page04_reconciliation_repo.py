@@ -12,7 +12,6 @@ class Page04ReconciliationRepo:
             if row:
                 return dict(row)
 
-            # ඒ දවසට row එකක් නැත්නම්, කලින් තිබුණු අන්තිම Cash & Bank balance එක ගන්න
             prev_row = conn.execute("""
                 SELECT cash_in_hand, bank_balance
                 FROM daily_cash_bank

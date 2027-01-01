@@ -162,7 +162,7 @@ class Page07SalesWidget(QWidget):
             return
         if item.column() in (1, 2, 3):
             self.recalculate_all()
-            self.save_data()  # <-- Edit කළ ගමන් DB එකට auto-save වෙනවා!
+            self.save_data()
 
     def _to_float(self, row: int, col: int) -> float:
         it = self.table.item(row, col)

@@ -76,7 +76,6 @@ class MainWindow(QMainWindow):
             }
         """)
 
-        # Calendar popup එකේ size එක හා day names හරියට පේන්න
         cal = self.date_edit.calendarWidget()
         cal.setMinimumSize(340, 260)
         cal.setGridVisible(True)
@@ -340,7 +339,6 @@ class MainWindow(QMainWindow):
         title = self.lbl_badge.text().strip()
         sales_date = self.active_date or self.current_iso_date()
 
-        # Dashboard එක නම් summary cards + top sales export කරන්න
         if current_widget == self.dashboard:
             d = self.dashboard.repo.get_summary(sales_date)
             summary = [
@@ -357,7 +355,6 @@ class MainWindow(QMainWindow):
             export_pdf_report(self, "DASHBOARD OVERVIEW", sales_date, summary, headers, rows)
             return
 
-        # අනිත් හැම Page එකකම තියෙන QTableWidget එක auto හොයලා PDF export කරන්න
         tables = current_widget.findChildren(QTableWidget)
         if not tables:
             export_pdf_report(self, title, sales_date, [("Status", "No table data on this page")], [], [])

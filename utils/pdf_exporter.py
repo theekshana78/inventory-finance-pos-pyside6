@@ -90,7 +90,6 @@ def _build_html(
 
 
 def extract_table_data(table: QTableWidget) -> tuple[list[str], list[list[str]]]:
-    """QTableWidget එකක headers සහ rows ටික auto extract කරගන්නවා."""
     headers = []
     for c in range(table.columnCount()):
         if not table.isColumnHidden(c):
