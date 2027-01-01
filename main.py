@@ -8,7 +8,7 @@ from ui.main_window import MainWindow
 
 
 def resource_path(relative_path: str) -> str:
-    """PyInstaller .exe එක ඇතුළෙත්, normal run කරද්දීත් icon path එක හරියට ගන්න."""
+    
     base_path = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
     return os.path.join(base_path, relative_path)
 
